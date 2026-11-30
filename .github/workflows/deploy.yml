@@ -31,7 +31,7 @@ jobs:
           # 後続ステップで git push しないので認証情報は残さない
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           # 依存は build.py のインラインメタデータ（openpyxl 1つ）だけなのでキャッシュ不要
           enable-cache: false
