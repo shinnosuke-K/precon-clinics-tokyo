@@ -4,9 +4,9 @@ name: GitHub Actions Lint
 permissions: {}
 
 on:
+  # main の必須チェックにしているため、PR では paths で絞らず常に実行する
+  # （絞ると .github を触らない PR でチェックが報告されず、マージできなくなる）
   pull_request:
-    paths:
-      - ".github/**"
   push:
     branches: [main]
     paths:
