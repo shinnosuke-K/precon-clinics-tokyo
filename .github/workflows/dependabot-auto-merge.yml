@@ -1,0 +1,37 @@
+name: Dependabot auto-merge
+
+# Dependabot の PR のうち patch / minor 更新だけ auto-merge を有効にする。
+# 実際のマージは main の必須チェック（GitHub Actions Lint）が通ってから GitHub が行う。
+# major 更新は対象外で、従来どおり手動でレビューしてマージする。
+
+# 権限は各ジョブで最小限に付与する
+permissions: {}
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    # github.actor は再実行した人で変わるため、PR の作成者で判定する
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # auto-merge で PR を main にマージするために必要
+      pull-requests: write # PR の auto-merge を有効にするために必要
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v3.1.0
+      # グループ更新では update-type がグループ内で最も大きい更新になる
+      - name: Enable auto-merge for patch and minor updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --merge "${PR_URL}"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
